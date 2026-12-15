@@ -1,0 +1,14 @@
+{
+  "source": "demo",
+  "note": "Залы выдуманные. price_min = месячный абонемент / 12 (цена одного занятия в абонементе), округлено до 10 сом, но не ниже 200 сом. price_max ≈ разовое посещение в залах такого класса: обычные 400, средние 600, премиум 1 000 сом. В реальности обе цены ставит сам зал.",
+  "gyms": [
+    {"id": "g1", "name": "Демо-зал 1", "district": "Джал", "class": "standard", "type": "gym", "capacity": 40, "monthly_som": 2500, "price_min": 210, "price_max": 400, "max_our_per_hour": 8, "closed_hours": [], "open_hour": 7, "close_hour": 22, "is_demo": true},
+    {"id": "g2", "name": "Демо-студия 2", "district": "Центр", "class": "advanced", "type": "yoga", "capacity": 20, "monthly_som": 3000, "price_min": 250, "price_max": 400, "max_our_per_hour": 4, "closed_hours": [], "open_hour": 7, "close_hour": 22, "is_demo": true},
+    {"id": "g3", "name": "Демо-бассейн 3", "district": "Восток-5", "class": "advanced", "type": "pool", "capacity": 30, "monthly_som": 4200, "price_min": 350, "price_max": 600, "max_our_per_hour": 6, "closed_hours": [], "open_hour": 7, "close_hour": 22, "is_demo": true},
+    {"id": "g4", "name": "Демо-клуб 4", "district": "Аламедин-1", "class": "standard", "type": "boxing", "capacity": 25, "monthly_som": 2400, "price_min": 200, "price_max": 400, "max_our_per_hour": 5, "closed_hours": [], "open_hour": 7, "close_hour": 22, "is_demo": true},
+    {"id": "g5", "name": "Демо-студия 5", "district": "7 мкр", "class": "standard", "type": "dance", "capacity": 20, "monthly_som": 2600, "price_min": 220, "price_max": 400, "max_our_per_hour": 4, "closed_hours": [], "open_hour": 7, "close_hour": 22, "is_demo": true},
+    {"id": "g6", "name": "Демо-зал 6", "district": "11 мкр", "class": "advanced", "type": "gym", "capacity": 50, "monthly_som": 4000, "price_min": 330, "price_max": 600, "max_our_per_hour": 10, "closed_hours": [], "open_hour": 7, "close_hour": 22, "is_demo": true},
+    {"id": "g7", "name": "Демо-клуб 7", "district": "Золотой квадрат", "class": "premium", "type": "gym_pool", "capacity": 80, "monthly_som": 6500, "price_min": 540, "price_max": 1000, "max_our_per_hour": 16, "closed_hours": [], "open_hour": 7, "close_hour": 22, "is_demo": true},
+    {"id": "g8", "name": "Демо-студия 8", "district": "Асанбай", "class": "premium", "type": "pilates", "capacity": 12, "monthly_som": 7200, "price_min": 600, "price_max": 1000, "max_our_per_hour": 2, "closed_hours": [], "open_hour": 7, "close_hour": 22, "is_demo": true}
+  ]
+}

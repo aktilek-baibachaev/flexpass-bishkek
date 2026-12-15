@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FlexPass — один баланс для залов Бишкека</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5.3.2/400.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5.3.2/600.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5.3.2/800.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" defer></script>
+  <script type="module" src="js/client.js"></script>
+</head>
+<body class="has-tabs">
+  <div class="demo-banner" id="banner">Демо: залы выдуманные, данные синтетические</div>
+  <header class="topbar">
+    <a class="logo" href="index.html">Flex<span>Pass</span></a>
+    <nav>
+      <a href="index.html" class="active">Клиент</a>
+      <a href="admin.html">Зал</a>
+      <a href="ai.html">AI</a>
+    </nav>
+    <button id="resetDemo" class="link-btn">Сбросить демо</button>
+  </header>
+  <!-- Меню приложения клиента: на телефоне внизу экрана, на ноутбуке сверху -->
+  <nav class="app-tabs" aria-label="Меню клиента">
+    <a href="#gyms" data-tab="gyms"><span class="ico" data-icon="grid"></span>Залы</a>
+    <a href="map.html" data-tab="map"><span class="ico" data-icon="map"></span>Карта</a>
+    <a href="#visits" data-tab="visits"><span class="ico" data-icon="ticket"></span>Визиты</a>
+    <a href="#profile" data-tab="profile"><span class="ico" data-icon="user"></span>Профиль</a>
+  </nav>
+
+  <main class="container">
+    <!-- Как в мобильном банке: карточка баланса и круглые быстрые кнопки -->
+    <h1 class="hello-title" data-views="gyms profile">Привет!</h1>
+    <section class="home-top" data-views="gyms profile">
+      <div class="card wallet">
+        <div class="muted small" id="balanceLabel">Ваш баланс</div>
+        <div class="balance" id="balance">—</div>
+        <div class="wallet-meta">
+          <span class="pill lime" id="tariffName">—</span>
+          <span class="small" id="visitsLeft"></span>
+        </div>
+      </div>
+      <nav class="quick" aria-label="Быстрые действия">
+        <button id="topUp" class="quick-btn main" data-demo-only><span class="ico" data-icon="plus"></span>Пополнить</button>
+        <a class="quick-btn" href="#profile" data-demo-only><span class="ico" data-icon="layers"></span>Тарифы</a>
+        <a class="quick-btn" href="#stats"><span class="ico" data-icon="chart"></span>Статистика</a>
+        <a class="quick-btn" href="map.html"><span class="ico" data-icon="map"></span>Карта</a>
+      </nav>
+    </section>
+    <p class="section-note" style="margin-top:8px" id="helloNote" data-views="gyms profile">Демо: «Пополнить» добавляет 1 000 сом без оплаты. Цена визита зависит от загрузки зала: пустой зал — дешевле, час пик — дороже. Цена фиксируется в момент брони.</p>
+
+    <section id="advice" class="card advice hidden" data-views="gyms"></section>
+
+    <section class="filters" id="filters" aria-label="Фильтры" data-views="gyms"></section>
+
+    <section id="gymList" class="grid" style="margin-top:16px" data-views="gyms"></section>
+
+    <section class="section" data-views="visits">
+      <h2>Мои визиты</h2>
+      <p class="section-note" id="visitsNote">Отмена за 1 час до начала и раньше — вернём 100% на баланс. Позже, но до начала часа — 50%, остальное получат зал и сервис. Не пришли и не отменили — деньги не вернутся: зал держал для вас место.</p>
+      <div id="visits" class="stack"></div>
+    </section>
+
+    <section class="section" id="stats" data-views="stats" aria-labelledby="statsTitle">
+      <div class="section-head"><h2 id="statsTitle">Статистика</h2><span class="pill lime tiny">прогноз AI</span></div>
+      <p class="section-note" id="statsNote"></p>
+      <div class="stats-grid">
+        <div class="card wide">
+          <h3>Где свободнее: дни × часы</h3>
+          <div class="heatmap-wrap" style="margin-top:12px"><div class="heatmap" id="statsHeat"></div></div>
+          <p class="muted small" style="margin-top:8px">Числа — средняя загрузка всех залов в %, прогноз AI. Зелёный — свободно, красный — час пик.</p>
+        </div>
+        <div class="card wide">
+          <h3>Самые свободные окна на этой неделе</h3>
+          <p class="muted small">До 5 окон. Окно — 2 часа подряд, оба ещё можно купить; не больше одного окна на зал и на день. Прогноз AI.</p>
+          <ol class="best-list" id="statsWindows"></ol>
+        </div>
+        <div class="card">
+          <h3>Самые свободные дни</h3>
+          <p class="muted small">Средняя загрузка всех залов за день, прогноз AI.</p>
+          <div class="bars" id="statsDays"></div>
+        </div>
+        <div class="card">
+          <h3>Загрузка по районам</h3>
+          <p class="muted small">Средняя загрузка залов района за неделю, прогноз AI.</p>
+          <div class="bars" id="statsDistricts"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="tariffsSection" data-views="profile" data-demo-only>
+      <h2>Тарифы</h2>
+      <p class="section-note">Безлимита нет: мы платим залу за каждый визит. Визиты списываются с баланса по текущей цене — днём дешевле, в час пик дороже.</p>
+      <div id="tariffs" class="grid"></div>
+    </section>
+
+    <!-- Как клиент заходит в зал (docs/SPEC.md §2.4) -->
+    <section class="section card" data-views="profile">
+      <h2>Как зайти в зал</h2>
+      <ul class="enter-list">
+        <li><b>Сейчас:</b> покажите QR или код брони на ресепшене. Администратор вводит код и нажимает «Пришёл».</li>
+        <li><b>Позже:</b> QR будет читать турникет зала, или система зала сама сообщит нам о входе — тогда нажимать ничего не нужно.</li>
+        <li><b>Face ID не используем:</b> это биометрия, её нельзя передавать залам без отдельного согласия.</li>
+      </ul>
+    </section>
+  </main>
+
+  <!-- Страница зала: график по часам и бронь -->
+  <dialog id="gymModal" class="modal">
+    <div class="modal-head">
+      <div>
+        <h3 id="mTitle"></h3>
+        <div id="mSub" class="muted small"></div>
+      </div>
+      <button class="close" data-close="gymModal" aria-label="Закрыть">×</button>
+    </div>
+    <div class="tabs" id="mDays"></div>
+    <div class="chart-box"><canvas id="mChart"></canvas></div>
+    <div class="legend">
+      <span><i class="sw-green"></i>загрузка (прогноз AI)</span>
+      <span><i class="sw-accent"></i>цена, сом</span>
+      <span>прошедшие часы приглушены, текущий обведён</span>
+    </div>
+    <h4 style="margin:16px 0 8px">Выберите час</h4>
+    <div class="hours" id="mHours"></div>
+    <!-- Правило отмены — до кнопки, чтобы клиент видел его заранее (docs/SPEC.md §2.1) -->
+    <p class="muted small" id="mRule" style="margin-top:16px">Цена фиксируется в момент брони. Отмена за 1 час до начала и раньше — вернём 100% на баланс. Позже, но до начала часа — 50%, остальное получат зал и сервис. Не пришли и не отменили — деньги не вернутся: зал держал для вас место.</p>
+    <div id="mError" class="error"></div>
+    <button id="mBook" class="btn big" disabled>Выберите час</button>
+    <div id="mBest"></div>
+  </dialog>
+
+  <!-- Билет: QR и код брони -->
+  <dialog id="ticketModal" class="modal ticket">
+    <div class="modal-head">
+      <h3>Бронь готова</h3>
+      <button class="close" data-close="ticketModal" aria-label="Закрыть">×</button>
+    </div>
+    <div class="qr-box" id="tQrBox"><canvas id="tQr" width="220" height="220"></canvas></div>
+    <div class="code" id="tCode"></div>
+    <div class="show">Покажите на ресепшене</div>
+    <p class="muted small" style="margin-bottom:12px">Администратор введёт код брони и нажмёт «Пришёл».</p>
+    <div class="ticket-info" id="tInfo"></div>
+    <p class="muted small" style="margin-top:8px">В QR: <code id="tQrText"></code></p>
+    <button class="btn big" data-close="ticketModal">Готово</button>
+  </dialog>
+
+  <!-- Подтверждение отмены: сколько вернётся (docs/SPEC.md §2.1 п.5) -->
+  <dialog id="cancelModal" class="modal sheet">
+    <div class="modal-head">
+      <h3>Отменить бронь?</h3>
+      <button class="close" data-close="cancelModal" aria-label="Закрыть">×</button>
+    </div>
+    <p id="cText"></p>
+    <p class="muted small" id="cNote" style="margin-top:8px"></p>
+    <div class="modal-actions">
+      <button class="btn ghost" data-close="cancelModal">Не отменять</button>
+      <button class="btn" id="cOk">Отменить бронь</button>
+    </div>
+  </dialog>
+</body>
+</html>

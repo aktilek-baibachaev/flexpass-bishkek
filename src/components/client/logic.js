@@ -4,7 +4,7 @@
 import {
   HOURS, DAY_HOURS, HINT, TARIFFS, CANCEL_FREE_MINUTES, LATE_CANCEL_REFUND, NO_SHOW_REFUND, TYPE_FILTER,
 } from "../../lib/config.js";
-import { visitPrice, closeReason, isAlmostFull, currentLoad, cancelTerms } from "../../lib/pricing.js";
+import { visitPrice, closeReason, isAlmostFull, currentLoad, cancelTerms, noShowRefund } from "../../lib/pricing.js";
 import * as store from "../../lib/store.js";
 import { som, weekday } from "../../lib/format.js";
 
@@ -46,7 +46,9 @@ export function visitNote(b, status, left) {
   }
   if (status === "late_cancel") return `поздняя отмена: вернулось ${som(b.refund)} из ${som(b.price)}`;
   if (status === "cancelled") return `вернулось на баланс ${som(b.refund ?? b.price)}`;
-  if (status === "no_show") return "деньги не возвращаются: зал держал место";
+  if (status === "no_show") {
+    return `не пришли: на баланс возвращается ${som(b.refund ?? noShowRefund(b.price))} из ${som(b.price)} (${pctOf(NO_SHOW_REFUND)}), остальное — залу за место`;
+  }
   return "";
 }
 

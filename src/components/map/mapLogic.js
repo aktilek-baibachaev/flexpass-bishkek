@@ -1,71 +1,52 @@
-// Расчёты для страницы «Карта» (раньше в js/map.js): только данные, без React и без DOM.
-// Из OpenStreetMap — только координаты. Класс, цены, загрузка смоделированы, залы не наши партнёры: «Зал №37 (демо)».
-import { HOURS, MAP_PARTNERS } from "../../lib/config.js";
-import { visitPrice } from "../../lib/pricing.js";
-import { loadJSON, bishkekNow, pickDays } from "../../lib/data.js";
-import { hh } from "../../lib/format.js";
+// Расчёты для страницы «Карта»: только данные, без React и без DOM.
+// Реальные спортзалы Бишкека из OpenStreetMap (model/fetch_real_gyms.py): название, вид, адрес, сайт.
+// Цифр о залах нет: они не подключены к FlexPass, загрузку и цены мы не выдумываем.
+import { loadJSON } from "../../lib/data.js";
+import { IS_SERVER, api } from "../../lib/api.js";
 
 export const CENTER = { lat: 42.8765, lon: 74.6038, label: "от центра Бишкека (площадь Ала-Тоо)" };
-export const TOP_N = 20;
-export const SORTS = [["cheap", "Дешевле сейчас"], ["empty", "Меньше людей"], ["near", "Ближе"]];
+export const TOP_N = 20;            // сколько залов в списке, пока не нажали «Показать все»
+export const MAX_ZOOM = 18;
+export const SORTS = [["near", "Ближе"], ["name", "По названию"]];
 
-// Не ближе 15-го масштаба: дальше подложка OSM подписывает здания и залы настоящими названиями,
-// а рядом с выдуманными цифрами реальные названия не показываем (docs/SCALE.md)
-export const MAX_ZOOM = 15;
-
-// Залы из osm_gyms.json и прогноз map_forecast.json (загрузка по часам на сегодня и завтра).
-// days = { today, tomorrow, isDemoDay } выбираем один раз, при загрузке — как в старой версии.
+// Сервер: из базы (/api/map). Демо и GitHub Pages: файл data/real_gyms.json. Формат один и тот же.
 export async function loadMapData() {
-  const [osm, forecast] = await Promise.all([loadJSON("osm_gyms.json"), loadJSON("map_forecast.json")]);
-  return { gyms: osm.gyms, forecast, days: pickDays(forecast, bishkekNow().date) };
+  return IS_SERVER ? api("/api/map") : loadJSON("real_gyms.json");
 }
 
-// Настоящее название — только у партнёров с письменным согласием, у остальных «Зал №N (демо)»
-export const isPartner = (g) => Boolean(MAP_PARTNERS[g.osm_id]);
-export const nameOf = (g) => MAP_PARTNERS[g.osm_id] || g.name;
+// Виды залов, которые есть на карте («тренажёрный зал», «йога», …) — для фильтра
+export const kindsOf = (gyms) => [...new Set(gyms.map((g) => g.kind).filter(Boolean))].sort();
 
-// Расстояние по прямой, км
+// Расстояние по прямой, км (только для сортировки «Ближе» — на экран не выводим)
 export function distanceKm(a, b) {
   const dLat = (b.lat - a.lat) * Math.PI / 180;
   const dLon = (b.lon - a.lon) * Math.PI / 180 * Math.cos(a.lat * Math.PI / 180);
   return 6371 * Math.hypot(dLat, dLon);
 }
 
-// 2.345 → «2,3 км»
-export const kmText = (km) => `${km.toFixed(1).replace(".", ",")} км`;
-
-// Загрузка «сейчас» по прогнозу. Ночью зал закрыт — берём ближайший час открытия (07:00).
-// clock — bishkekNow(), origin — откуда считаем расстояние.
-export function nowInfo(gym, { forecast, days }, clock, origin) {
-  let day = days.today;
-  let hour = clock.hour;
-  if (!HOURS.includes(hour)) {
-    if (hour > HOURS[HOURS.length - 1] && days.tomorrow) day = days.tomorrow;
-    hour = HOURS[0];
-  }
-  const L = forecast.gyms[gym.id][day][HOURS.indexOf(hour)];
-  return {
-    gym, L, hour, day,
-    openNow: HOURS.includes(clock.hour),
-    price: visitPrice(gym, L), // null — мест нет
-    km: distanceKm(origin, gym),
-  };
+// Поиск по названию и адресу, фильтр по виду
+export function filterList(gyms, { kind, query }) {
+  const q = query.trim().toLowerCase();
+  return gyms.filter((g) => (!kind || g.kind === kind)
+    && (!q || g.name.toLowerCase().includes(q) || (g.address || "").toLowerCase().includes(q)));
 }
 
-// «сейчас», «сегодня в 07:00» или «завтра в 07:00»
-export function whenText(x, days) {
-  if (x.openNow) return "сейчас";
-  return `${x.day === days.today ? "сегодня" : "завтра"} в ${hh(x.hour)}`;
+// «Ближе» — от центра или от пользователя; «По названию» — по алфавиту. Залы без названия в OSM — в конце.
+export function sortList(gyms, sort, origin) {
+  const named = (g) => (g.has_name ? 0 : 1);
+  const byName = (a, b) => a.name.localeCompare(b.name, "ru");
+  const byNear = (a, b) => distanceKm(origin, a) - distanceKm(origin, b);
+  return gyms.slice().sort((a, b) => named(a) - named(b) || (sort === "name" ? byName(a, b) : byNear(a, b)));
 }
 
-// Три сортировки списка
-const SORT_KEYS = {
-  cheap: (x) => (x.price === null ? Infinity : x.price + x.L), // при равной цене — где меньше людей
-  empty: (x) => x.L,
-  near: (x) => x.km,
-};
+// Ссылки «Открыть в картах»: по координатам, без запросов к чужим API
+export const googleMapsUrl = (g) => `https://www.google.com/maps/search/?api=1&query=${g.lat},${g.lon}`;
+export const osmUrl = (g) => `https://www.openstreetmap.org/?mlat=${g.lat}&mlon=${g.lon}#map=18/${g.lat}/${g.lon}`;
 
-export function sortList(list, sort) {
-  const key = SORT_KEYS[sort];
-  return list.slice().sort((a, b) => key(a) - key(b));
+// Сайт зала из OSM: Instagram или сайт. Без http — добавляем, иначе ссылка не откроется.
+export function websiteOf(g) {
+  if (!g.website) return null;
+  const url = /^https?:\/\//i.test(g.website) ? g.website : `https://${g.website}`;
+  const label = url.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "");
+  return { url, label };
 }

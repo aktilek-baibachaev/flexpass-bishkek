@@ -1,22 +1,16 @@
 // Загрузка JSON из public/data/ (их делает Python) и «сегодня» по времени Бишкека.
+// Серверный режим: залы и прогноз модели — из базы через API (/api/site), остальное — как в демо.
 import { TYPE_NAMES, CLASS_NAMES } from "./config.js";
 import * as store from "./store.js";
+import { bishkekNow } from "./clock.js";
+
+export { bishkekNow };
 
 export async function loadJSON(name) {
   // BASE_URL — «/flexpass-bishkek/» из vite.config.js: так путь верный и в npm run dev, и на GitHub Pages
   const res = await fetch(`${import.meta.env.BASE_URL}data/${name}`, { cache: "no-cache" });
   if (!res.ok) throw new Error(`Не удалось загрузить data/${name} (${res.status})`);
   return res.json();
-}
-
-// Дата и час в Бишкеке — не зависят от часового пояса компьютера.
-export function bishkekNow(now = new Date()) {
-  const fmt = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Bishkek", year: "numeric", month: "2-digit", day: "2-digit",
-    hour: "2-digit", minute: "2-digit", hourCycle: "h23",
-  });
-  const p = Object.fromEntries(fmt.formatToParts(now).map((x) => [x.type, x.value]));
-  return { date: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour), minute: Number(p.minute), now };
 }
 
 // Какой день из forecast.json считать «сегодня». Если сегодняшней даты в файле нет —
@@ -54,10 +48,14 @@ function pilotSite(demoGyms, forecast) {
 
 // Всё, что нужно страницам «Клиент» и «Зал».
 export async function loadSiteData() {
+  if (store.IS_SERVER) {
+    await store.start();
+    const { gyms, forecast } = store.serverSite();
+    return { gyms, forecast, ...pickDays(forecast, bishkekNow().date) };
+  }
   const [gymsFile, forecast] = await Promise.all([loadJSON("gyms.json"), loadJSON("forecast.json")]);
-  const clock = bishkekNow();
-  const days = pickDays(forecast, clock.date);
+  const days = pickDays(forecast, bishkekNow().date);
+  await store.start(); // демо: проверка неявок по таймеру; пилот: первая загрузка Таблицы
   if (!store.IS_PILOT) return { gyms: gymsFile.gyms, forecast, ...days };
-  await store.start();
   return { ...pilotSite(gymsFile.gyms, forecast), ...days };
 }

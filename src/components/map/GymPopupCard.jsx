@@ -1,31 +1,31 @@
-// Карточка зала во всплывающем окне на карте. x — зал с загрузкой «сейчас» (nowInfo из mapLogic.js).
-import { CLASS_NAMES, TYPE_NAMES } from "../../lib/config.js";
-import { som, loadLevel, loadText } from "../../lib/format.js";
-import LoadRing from "../LoadRing.jsx";
-import { isPartner, nameOf, kmText, whenText } from "./mapLogic.js";
+// Карточка зала во всплывающем окне на карте и в списке: название, вид, адрес, сайт, ссылки на карты.
+// g — зал из OpenStreetMap. Он не подключён к FlexPass, поэтому ни загрузки, ни цены здесь нет.
+import { googleMapsUrl, osmUrl, websiteOf } from "./mapLogic.js";
 
-export default function GymPopupCard({ x, days }) {
-  const g = x.gym;
+export function GymLinks({ g }) {
+  const site = websiteOf(g);
+  return (
+    <div className="small map-links">
+      {site && <a href={site.url} target="_blank" rel="noopener noreferrer">{site.label}</a>}
+      <a href={googleMapsUrl(g)} target="_blank" rel="noopener noreferrer">Google Карты</a>
+      <a href={osmUrl(g)} target="_blank" rel="noopener noreferrer">OpenStreetMap</a>
+    </div>
+  );
+}
+
+export default function GymPopupCard({ g }) {
   return (
     <div className="map-card">
-      <div className="gym-top">
-        <div>
-          <b>{nameOf(g)}</b>
-          {isPartner(g) && <>{" "}<span className="pill lime tiny">партнёр</span></>}
-          <div className="muted small">{TYPE_NAMES[g.type]} · {CLASS_NAMES[g.class]} · {kmText(x.km)}</div>
-        </div>
-        <div className="ring-box"><LoadRing L={x.L} size={56} /></div>
-      </div>
-      <div className={`lvl-text ${loadLevel(x.L)} small`}>{whenText(x, days)}: {loadText(x.L)} (прогноз AI)</div>
       <div>
-        <span className="accent" style={{ fontWeight: 800, fontSize: 20 }}>{x.price === null ? "мест нет" : som(x.price)}</span>
-        <span className="muted small"> · в этом зале {g.price_min}–{g.price_max} сом</span>
+        <b>{g.name}</b>
+        <div className="muted small">{g.kind || "спортзал"}{g.address ? ` · ${g.address}` : ""}</div>
       </div>
+      <span className="pill tiny">не подключён к FlexPass</span>
       <div className="muted small">
-        {isPartner(g)
-          ? "Партнёр пилота. Загрузка и цена здесь — прогноз AI (смоделировано), бронь — на странице «Клиент»."
-          : "Смоделировано. Не наш партнёр, бронь недоступна."}
+        {g.has_name ? "Название и адрес — из OpenStreetMap." : "В OpenStreetMap у этой точки нет названия."}
+        {" "}Бронь — только в демо-залах на вкладке «Залы».
       </div>
+      <GymLinks g={g} />
     </div>
   );
 }

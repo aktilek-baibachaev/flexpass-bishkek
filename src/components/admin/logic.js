@@ -28,7 +28,7 @@ export function normalizeCode(raw) {
 
 // ---------- Деньги ----------
 
-// Неявки и поздние отмены (§2.1 п.5): у сервиса остаётся вся цена (неявка) или её часть (поздняя отмена),
+// Неявки и поздние отмены (§2.1 п.5): у сервиса остаётся часть цены (половина — клиенту на баланс),
 // и она делится как за визит. В пилоте оплата на месте — без денег.
 // statusOf(b) — статус брони с учётом «не пришёл».
 function keptVisits(gymId, statusOf) {
@@ -38,7 +38,7 @@ function keptVisits(gymId, statusOf) {
     .filter((x) => x.status === "no_show" || x.status === "late_cancel")
     .map(({ b, status }) => {
       const kept = keptPrice(b.price, status, b.refund);
-      return { code: b.code, price: kept, share: gymShare(kept), date: b.date, status };
+      return { code: b.code, price: kept, share: gymShare(kept), date: b.date, status, is_synthetic: Boolean(b.is_synthetic) };
     });
 }
 
@@ -76,7 +76,7 @@ export function payoutWeek(gymId, today, statusOf) {
       const kept = keptPrice(b.price, status, b.refund);
       return {
         code: b.code, date: b.date, hour: b.hour, price: b.price, kept, key: status, status: STATUS[status][0],
-        share: gymShare(kept), fee: kept - gymShare(kept),
+        share: gymShare(kept), fee: kept - gymShare(kept), synthetic: Boolean(b.is_synthetic),
       };
     });
   const total = (key) => rows.reduce((s, r) => s + r[key], 0);

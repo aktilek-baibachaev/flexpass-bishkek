@@ -1,6 +1,6 @@
 // Проверки формулы цены и правила отмены (раньше — pricing.test.html). Запуск: npm test
 import { describe, expect, test } from "vitest";
-import { visitPrice, gymShare, isClosed, closeReason, currentLoad, cancelTerms, keptPrice } from "./pricing.js";
+import { visitPrice, gymShare, isClosed, closeReason, currentLoad, cancelTerms, keptPrice, noShowRefund } from "./pricing.js";
 
 const settings = { price_min: 150, price_max: 400, max_our_per_hour: 3, closed_hours: [19] };
 
@@ -47,7 +47,12 @@ describe("Отмена брони (docs/SPEC.md §2.1 п.5): цена 380 сом
   test("Цена 375: вернулось + в расчёт = цена", () => expect(188 + keptPrice(375, "late_cancel", 188)).toBe(375));
   test("Поздняя отмена: в расчёт 190", () => expect(keptPrice(380, "late_cancel", 190)).toBe(190));
   test("…из них залу 152 (комиссия 20%)", () => expect(gymShare(keptPrice(380, "late_cancel", 190))).toBe(152));
-  test("Неявка: вернётся 0, в расчёт 380", () => expect(keptPrice(380, "no_show")).toBe(380));
+  test("Неявка: вернётся 50% — 190", () => expect(noShowRefund(380)).toBe(190));
+  test("Неявка: в расчёт 190, залу 152", () => {
+    expect(keptPrice(380, "no_show")).toBe(190);
+    expect(gymShare(keptPrice(380, "no_show"))).toBe(152);
+  });
+  test("Неявка, цена 375: вернулось 188 + в расчёт 187 = цена", () => expect(noShowRefund(375) + keptPrice(375, "no_show")).toBe(375));
   test("Пришёл: в расчёт 380", () => expect(keptPrice(380, "arrived")).toBe(380));
   test("Бесплатная отмена: залу 0", () => expect(keptPrice(380, "cancelled", 380)).toBe(0));
   test("Ожидает: залу пока 0", () => expect(keptPrice(380, "pending")).toBe(0));

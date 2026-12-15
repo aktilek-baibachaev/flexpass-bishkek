@@ -11,7 +11,7 @@ import { HOURS, CLASS_NAMES, TYPE_NAMES } from "../../lib/config.js";
 import { som, pct, hh, shortDate, loadLevel } from "../../lib/format.js";
 import { REASON_TEXT, CANCEL_RULE, PILOT_CANCEL_RULE, currentTariff } from "./logic.js";
 
-// Код брони «FP-XXXX», которого ещё нет среди броней
+// Код брони «FP-XXXX», которого ещё нет среди броней (в серверном режиме код выдаёт бэкенд)
 function newCode() {
   const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // без похожих 0/O и 1/I
   const used = new Set(store.bookings().map((b) => b.code));
@@ -76,15 +76,16 @@ function GymModalBody({ page, target, onClose, onBooked }) {
     }
     if (!store.IS_PILOT && store.balance() < x.price) return setError(`Не хватает ${som(x.price - store.balance())}. Нажмите «Пополнить».`);
 
-    const booking = { code: newCode(), gym_id: gym.id, date: day, hour, price: x.price };
+    const booking = { code: store.IS_SERVER ? null : newCode(), gym_id: gym.id, date: day, hour, price: x.price };
     setBusy(true);
+    let saved;
     try {
-      await store.book(booking);
+      saved = await store.book(booking);
     } catch (err) {
       setBusy(false);
       return setError(err.message);
     }
-    onBooked(booking);
+    onBooked(saved || booking);
   }
 
   return (

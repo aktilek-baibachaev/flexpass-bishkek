@@ -1,6 +1,6 @@
 # FlexPass — фронтенд на React (для разработчика)
 
-Сайт: React 18 + Vite, JavaScript (JSX, без TypeScript), React Router с `HashRouter`. Сервера нет: данные — готовые JSON в `public/data/`, действия людей — в `localStorage` (демо) или в Google Таблице (пилот). Как устроено всё целиком (модель, пилот) — в [ARCHITECTURE.md](ARCHITECTURE.md).
+Сайт: React 18 + Vite, JavaScript (JSX, без TypeScript), React Router с `HashRouter`. Данные — бэкенд FastAPI + PostgreSQL (серверный режим, [BACKEND.md](BACKEND.md)) или, без него, готовые JSON в `public/data/` и `localStorage` (демо) / Google Таблица (пилот). Как устроено всё целиком (модель, пилот) — в [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Как запустить
 
@@ -24,6 +24,8 @@ npm run dev
 | `npm run preview` | Открыть собранный `dist/`, как на GitHub Pages. |
 
 Публикует сайт GitHub Actions (`.github/workflows/deploy.yml`): push в `main` → `npm ci` → `npm test` → `npm run build` → GitHub Pages. Тесты не прошли — сайт не меняется.
+
+С бэкендом у себя: запустите его (`backend\start.cmd` или `python backend/manage.py serve`) и откройте http://localhost:5173/flexpass-bishkek/?api=http://127.0.0.1:8000 (выключить: `?api=off`); или откройте сайт прямо с бэкенда: http://127.0.0.1:8000/flexpass-bishkek/ (нужен `npm run build`).
 
 Пилот у себя: `node pilot/local_server.mjs` во втором окне, потом http://localhost:5173/flexpass-bishkek/?pilot=local (выключить: `?pilot=off`). Подробно — [pilot/README.md](pilot/README.md).
 
@@ -52,6 +54,7 @@ src/
 | `#/profile` | Клиент → «Профиль» (тарифы, «Как зайти в зал») | `pages/ClientPage.jsx` (`view="profile"`) |
 | `#/stats` | Клиент → «Статистика» | `pages/ClientPage.jsx` (`view="stats"`) |
 | `#/map` | Карта залов | `pages/MapPage.jsx` |
+| `#/investor` | Инвесторам: рынок и метки данных | `pages/InvestorPage.jsx` |
 | `#/gym/g1` | Кабинет зала (`g1` — id зала; `#/gym` откроет первый зал) | `pages/GymAdminPage.jsx` |
 | `#/ai` | Как работает AI | `pages/AiPage.jsx` |
 
@@ -61,10 +64,11 @@ src/
 
 | Файл | Что делает |
 |---|---|
-| `config.js` | Все числа платформы: формула цены, комиссия, правило отмены, тарифы, стартовый баланс, `PILOT_API_URL` (пусто — демо), `MAP_PARTNERS`. |
+| `config.js` | Все числа платформы: формула цены, комиссия, правило отмены, тарифы, стартовый баланс, `PILOT_API_URL` (пусто — демо). |
 | `pricing.js` | Чистые расчёты: цена по загрузке, доля зала, почему час закрыт, загрузка «сейчас», возврат при отмене (`cancelTerms`), сколько из цены делится (`keptPrice`). Проверяется в `pricing.test.js`. |
 | `data.js` | Загрузка JSON (`loadJSON`, `loadSiteData`), время в Бишкеке (`bishkekNow`), «демо-день». |
-| `store.js` | Хранилище: баланс, тариф, брони, настройки залов, «сейчас в зале». Демо — `localStorage`, пилот — Google Таблица. Функции одни и те же: `book`, `cancel`, `checkIn`, `setPeopleNow`, `saveGymSettings`, `resetDemo`… |
+| `store.js` | Хранилище: баланс, тариф, брони, настройки залов, «сейчас в зале». Сервер — бэкенд (`IS_SERVER`), демо — `localStorage`, пилот — Google Таблица. Функции одни и те же: `book` (возвращает бронь с кодом), `cancel`, `checkIn`, `setPeopleNow`, `saveGymSettings`, `login` (код зала / PIN)… |
+| `api.js` | Серверный режим: адрес API (`API_BASE`, `IS_SERVER`) и `api(path, {method, body, token})` — ошибки бэкенда приходят текстом для человека. |
 | `format.js` | Форматы: `som`, `pct`, `hh`, `shortDate`, `weekday`, `plural`, уровень загрузки (`loadLevel`, `loadText`), цвета темы для графиков (`COLORS`). |
 | `chartTheme.js` | Chart.js: регистрация и цвета текущей темы (`applyChartTheme`). |
 
@@ -81,8 +85,8 @@ src/
 
 | Компонент | Что это |
 |---|---|
-| `Layout` | Рамка страницы: плашка «демо / пилот», шапка (Клиент · Зал · AI, тема, «Сбросить демо»), нижнее меню (`tabs`), заголовок вкладки (`title`). |
-| `DemoBanner` | Плашка вверху: откуда данные (синтетика, пилот, реальные), ошибка связи с пилотом. |
+| `Layout` | Рамка страницы: плашка «демо / сервер / пилот», шапка (Клиент · Зал · AI · Инвесторам, тема, «Сбросить демо» — только в демо), нижнее меню (`tabs`), заголовок вкладки (`title`). |
+| `DemoBanner` | Плашка вверху: откуда данные (синтетика, пилот, реальные), ошибка связи с пилотом или сервером. |
 | `BottomNav` | Меню клиента из 4 вкладок: на телефоне внизу, на ноутбуке сверху. |
 | `ThemePicker` | «Как в системе / Светлая / Тёмная». |
 | `LoadRing` | Кольцо загрузки с процентом. |
@@ -93,7 +97,7 @@ src/
 
 Компоненты одной страницы — в её папке:
 - `client/`: `Wallet` (баланс и быстрые кнопки), `Advice` («AI советует»), `Filters`, `GymList`, `GymCard`, `GymModal` (окно зала), `HourChart`, `BestWeek` («лучшие часы недели»), `TicketModal` (QR и код), `CancelModal`, `Visits`, `Tariffs`, `HowToEnter`, `Stats`, `logic.js`;
-- `admin/`: `SideNav`, `PinBox` + `usePin` (вход по PIN в пилоте), `PeopleNow`, `Kpis`, `TodayChart`, `Bookings` («Пришёл»), `SettingsForm`, `Money`, `Payouts` (CSV), `logic.js`;
+- `admin/`: `SideNav`, `PinBox` + `usePin` (вход: код доступа зала на сервере, PIN в пилоте), `PeopleNow`, `Kpis`, `TodayChart`, `Bookings` («Пришёл»), `SettingsForm`, `Money`, `Payouts` (CSV), `logic.js`;
 - `map/`: `GymMap` (react-leaflet), `GymPopupCard`, `MapList`, `SortPills`, `mapLogic.js`;
 - `ai/`: `ModelSummary`, `DataSource`, `TestForecast` + `ForecastChart`, `FeatureImportance`, `MetricsTable`, `PublicCheck`, `Simulation`, `ScaleScenario`, `HowItWorks`, `Limits`, `aiFormat.js`.
 

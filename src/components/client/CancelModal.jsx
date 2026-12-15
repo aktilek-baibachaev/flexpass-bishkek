@@ -34,7 +34,9 @@ function CancelBody({ page, code, onClose }) {
   } else if (terms.late) {
     text = <>До начала {left} мин — это поздняя отмена. Вернётся <b>{som(terms.refund)}</b> из {som(b.price)} ({pctOf(LATE_CANCEL_REFUND)}).</>;
     note = `Остальные ${som(b.price - terms.refund)} получат зал и сервис: зал держал для вас место. `
-      + `Отменить всё равно выгоднее, чем не прийти: при неявке вернётся ${pctOf(NO_SHOW_REFUND)}.`;
+      + (NO_SHOW_REFUND >= LATE_CANCEL_REFUND
+        ? `При неявке вернётся столько же (${pctOf(NO_SHOW_REFUND)}), но отмена освобождает место для других.`
+        : `Отменить всё равно выгоднее, чем не прийти: при неявке вернётся ${pctOf(NO_SHOW_REFUND)}.`);
   } else {
     text = <>Вернётся <b>{som(terms.refund)}</b> — вся цена брони.</>;
     note = `Бесплатно: до начала ${FREE_TEXT} или больше.`;

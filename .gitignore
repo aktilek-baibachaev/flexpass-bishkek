@@ -20,3 +20,11 @@ model/data/public/
 # Сборка React (шаг 25)
 node_modules/
 dist/
+
+# Бэкенд: пароли базы и коды доступа залов — только на компьютере с бэкендом
+backend/.env
+backend/.secrets/
+# PostgreSQL, cloudflared и логи (backend\setup.ps1 кладёт их рядом с репозиторием, но на всякий случай)
+runtime/
+e2e-shots/
+.pytest_cache/

@@ -1,13 +1,8 @@
 // Все параметры платформы в одном месте (docs/SPEC.md §3, §4, §7).
 
 // Пусто → демо-режим (localStorage). Адрес Apps Script (…/exec) → пилотный режим: см. pilot/README.md.
+// Серверный режим (FastAPI + PostgreSQL) включается сам, когда сайт открыт с бэкенда: см. lib/api.js.
 export const PILOT_API_URL = "";
-
-// Карта: настоящее название зала показываем ТОЛЬКО если зал письменно согласился на пилот (docs/SCALE.md, раздел C).
-// Ключ — osm_id из data/osm_gyms.json. Сейчас таких залов нет: у всех точек «Зал №N (демо)».
-export const MAP_PARTNERS = {
-  // "node/1234567890": "Название зала",   ← вписать только после письменного согласия
-};
 
 // Формула цены
 export const PRICING = {
@@ -32,7 +27,7 @@ export const HINT = { hoursAhead: 6, minSaving: 0.10 };
 // Отмена брони (docs/SPEC.md §2.1 п.5). Кнопка «Отменить» есть до начала часа брони.
 export const CANCEL_FREE_MINUTES = 60;  // за 60 минут до начала и раньше — бесплатно, 100% на баланс
 export const LATE_CANCEL_REFUND = 0.5;  // позже — 50% на баланс, остальное делится как за визит
-export const NO_SHOW_REFUND = 0;        // не пришёл и не отменил — 0%
+export const NO_SHOW_REFUND = 0.5;      // не пришёл и не отменил — 50% на баланс (решение команды 15.12)
 export const START_BALANCE = 1500;
 export const TOP_UP = 1000;          // «Пополнить» в демо, без оплаты
 

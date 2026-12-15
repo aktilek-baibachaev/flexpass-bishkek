@@ -279,6 +279,14 @@ html:not([data-theme="light"]) .map .leaflet-tile-pane { filter: invert(1) hue-r
   width: 44px; height: 44px; line-height: 44px; font-size: 22px; } /* кнопки масштаба 44 px */
 .map-card { display: grid; gap: 6px; }
 .map-row { display: flex; align-items: center; gap: 12px; padding: 12px; }
+.map-links { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; }
+.map-links a { color: var(--accent-text); }
+.map-search { width: 100%; max-width: 420px; margin-top: 8px; }
+/* Инвесторам: карточки цифр (метка — .badge green / yellow / grey) */
+.metric-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.metric-card { display: grid; gap: 6px; align-content: start; }
+.metric-card .value { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.metric-card a { color: var(--accent-text); word-break: break-word; }
 
 /* ---------- Окна (dialog) ---------- */
 .modal {

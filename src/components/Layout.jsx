@@ -1,7 +1,7 @@
 // Общая рамка страниц: плашка «демо / пилот», шапка (логотип, Клиент · Зал · AI, тема, «Сбросить демо»)
 // и, для страниц клиента, нижнее меню из 4 вкладок.
 //   banner — свойства для <DemoBanner> ({ source, isDemoDay, today } или { text })
-//   active — какой пункт шапки подсвечен: "client" | "gym" | "ai"
+//   active — какой пункт шапки подсвечен: "client" | "gym" | "ai" | "investor"
 //   tabs   — показать нижнее меню клиента
 //   title  — заголовок вкладки браузера
 import { useEffect } from "react";
@@ -36,10 +36,11 @@ export default function Layout({ banner = {}, active, tabs = false, title = "Fle
           {link("/", "client", "Клиент")}
           {link("/gym", "gym", "Зал")}
           {link("/ai", "ai", "AI")}
+          {link("/investor", "investor", "Инвесторам")}
         </nav>
         <ThemePicker />
-        {/* В пилоте данные в общей Таблице — сбрасывать нечего */}
-        {!store.IS_PILOT && <button className="link-btn" onClick={resetDemo}>Сбросить демо</button>}
+        {/* В пилоте и на сервере данные общие (Таблица, PostgreSQL) — сбрасывать из браузера нечего */}
+        {!store.IS_PILOT && !store.IS_SERVER && <button className="link-btn" onClick={resetDemo}>Сбросить демо</button>}
       </header>
       {tabs && <BottomNav />}
       {children}

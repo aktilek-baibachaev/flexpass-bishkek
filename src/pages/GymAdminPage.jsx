@@ -88,6 +88,25 @@ function Dashboard({ site, gym }) {
 
       <PinBox pin={pin} />
 
+      {/* Сервер: без кода доступа кабинет закрыт — брони с кодами, деньги и выплаты видит только зал */}
+      {store.IS_SERVER && !pin.loggedIn ? (
+        <section className="card">
+          <h2>Кабинет зала закрыт</h2>
+          <p className="muted small">
+            Введите код доступа зала. После входа: брони и отметка «Пришёл», «сейчас в зале», прогноз загрузки на неделю,
+            цены и места, деньги за месяц, выплаты по неделям и отчёт CSV.
+          </p>
+        </section>
+      ) : <DashboardBody site={site} gym={gym} pin={pin} clock={clock} predNow={predNow} statusOf={statusOf}
+        settings={settings} today={today} month={month} forecastOf={forecastOf} />}
+    </main>
+  );
+}
+
+// Кабинет после входа (в демо — сразу)
+function DashboardBody({ site, gym, pin, clock, predNow, statusOf, settings, today, month, forecastOf }) {
+  return (
+    <>
       <section className="kpis">
         <PeopleNow gym={gym} clock={clock} predNow={predNow} pinRequired={pin.required} />
         <Kpis site={site} gym={gym} statusOf={statusOf} today={today} month={month} />
@@ -113,6 +132,6 @@ function Dashboard({ site, gym }) {
       </div>
 
       <Payouts site={site} gym={gym} statusOf={statusOf} />
-    </main>
+    </>
   );
 }

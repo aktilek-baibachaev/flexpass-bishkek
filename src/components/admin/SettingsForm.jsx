@@ -62,9 +62,15 @@ export default function SettingsForm({ gym, pinRequired }) {
     return () => form.removeEventListener("change", save);
   });
 
-  // «Вернуть цены по умолчанию» (только демо)
+  // «Вернуть цены по умолчанию» (демо и сервер; в пилоте — цены из Таблицы)
   async function reset() {
-    await store.resetGymSettings(gym.id);
+    if (pinRequired()) return;
+    try {
+      await store.resetGymSettings(gym.id);
+    } catch (err) {
+      setMsg({ text: err.message, cls: "warn" });
+      return;
+    }
     const s = store.gymSettings(gym);
     setInitial(s);
     setDraft(s);

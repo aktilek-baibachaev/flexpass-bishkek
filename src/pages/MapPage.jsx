@@ -1,44 +1,44 @@
-// Страница «Карта» (docs/SCALE.md C): спортзалы Бишкека из OpenStreetMap.
-// Из OSM — только координаты. Класс, цены, загрузка смоделированы, залы не наши партнёры: «Зал №37 (демо)».
+// Страница «Карта»: реальные спортзалы Бишкека из OpenStreetMap — названия, виды, адреса.
+// Залы не подключены к FlexPass: загрузки и цен у них нет, и мы их не выдумываем.
+// Сервер: данные из базы (/api/map), без сервера — файл data/real_gyms.json (model/fetch_real_gyms.py).
 import { useRef, useState } from "react";
 import "leaflet/dist/leaflet.css";
 import Layout from "../components/Layout.jsx";
 import FatalError from "../components/FatalError.jsx";
 import { useLoad } from "../hooks/useSiteData.js";
-import { useClock } from "../hooks/useClock.js";
-import { CENTER, TOP_N, MAX_ZOOM, loadMapData, nowInfo, whenText, sortList } from "../components/map/mapLogic.js";
+import { CENTER, TOP_N, loadMapData, kindsOf, filterList, sortList } from "../components/map/mapLogic.js";
 import SortPills from "../components/map/SortPills.jsx";
 import GymMap from "../components/map/GymMap.jsx";
 import MapList from "../components/map/MapList.jsx";
 
-// Плашка: пока данные грузятся (и при ошибке) — текст из старой map.html, после загрузки — из старого map.js
-const BANNER_LOADING = "Карта: точки из OpenStreetMap, загрузка и цены смоделированы";
-const BANNER = "Карта: точки — спортзалы из OpenStreetMap · загрузка и цены смоделированы · это не наши партнёры";
+const BANNER = "Карта: реальные спортзалы из OpenStreetMap · залы не подключены к FlexPass — загрузки и цен нет";
 
 export default function MapPage() {
   const { data, error } = useLoad("map", loadMapData);
-  const clock = useClock(); // время идёт — загрузка «сейчас» меняется
-  const [sort, setSort] = useState("cheap");
-  const [origin, setOrigin] = useState(CENTER); // откуда считаем расстояние
-  const [originNote, setOriginNote] = useState("Расстояние — от центра Бишкека (площадь Ала-Тоо).");
+  const [sort, setSort] = useState("near");
+  const [kind, setKind] = useState("");
+  const [query, setQuery] = useState("");
+  const [all, setAll] = useState(false);          // показать весь список, а не первые TOP_N
+  const [origin, setOrigin] = useState(CENTER);   // откуда считаем «ближе»
+  const [originNote, setOriginNote] = useState("«Ближе» — от центра Бишкека (площадь Ала-Тоо).");
   const mapRef = useRef(null);     // карта Leaflet
-  const markersRef = useRef({});   // id зала → кружок на карте
+  const markersRef = useRef({});   // osm_id → точка на карте
 
   // Геолокация: только по кнопке и с разрешения браузера, никуда не отправляется
   function locate() {
     if (!navigator.geolocation) {
-      setOriginNote("Браузер не умеет определять место — считаем от центра Бишкека.");
+      setOriginNote("Браузер не умеет определять место — «ближе» считаем от центра Бишкека.");
       return;
     }
     setOriginNote("Спрашиваем разрешение браузера…");
     navigator.geolocation.getCurrentPosition((pos) => {
       const me = { lat: pos.coords.latitude, lon: pos.coords.longitude, label: "от вас" };
       setOrigin(me);
-      setOriginNote("Расстояние — от вас. Место остаётся в этом браузере и никуда не отправляется.");
+      setOriginNote("«Ближе» — от вас. Место остаётся в этом браузере и никуда не отправляется.");
       setSort("near");
-      mapRef.current?.setView([me.lat, me.lon], 13);
+      mapRef.current?.setView([me.lat, me.lon], 14);
     }, () => {
-      setOriginNote("Нет разрешения на геолокацию — считаем от центра Бишкека (площадь Ала-Тоо).");
+      setOriginNote("Нет разрешения на геолокацию — «ближе» считаем от центра Бишкека.");
     }, { timeout: 10000 });
   }
 
@@ -48,55 +48,58 @@ export default function MapPage() {
     const marker = markersRef.current[id];
     if (!map || !marker) return;
     map.getContainer().scrollIntoView({ behavior: "smooth", block: "center" });
-    map.setView(marker.getLatLng(), MAX_ZOOM);
+    map.setView(marker.getLatLng(), 17);
     marker.openPopup();
   }
 
   if (error) {
     return (
-      <Layout banner={{ text: BANNER_LOADING }} active="client" title="FlexPass — залы Бишкека на карте" tabs>
+      <Layout banner={{ text: BANNER }} active="client" title="FlexPass — залы Бишкека на карте" tabs>
         <main className="container"><FatalError error={error} /></main>
       </Layout>
     );
   }
 
-  // Все залы с загрузкой и ценой «сейчас», и 20 лучших по выбранной сортировке
-  const list = data ? data.gyms.map((g) => nowInfo(g, data, clock, origin)) : [];
-  const top = sortList(list, sort).slice(0, TOP_N);
+  const list = data ? sortList(filterList(data.gyms, { kind, query }), sort, origin) : [];
+  const shown = all ? list : list.slice(0, TOP_N);
   const me = origin === CENTER ? null : origin;
 
   return (
-    <Layout banner={{ text: data ? BANNER : BANNER_LOADING }} active="client" title="FlexPass — залы Бишкека на карте" tabs>
+    <Layout banner={{ text: BANNER }} active="client" title="FlexPass — залы Бишкека на карте" tabs>
       <main className="container">
-        <h1 style={{ marginTop: 16 }}>Залы Бишкека на карте</h1>
+        <h1 style={{ marginTop: 16 }}>Спортзалы Бишкека на карте</h1>
         <p className="card map-note">
-          <b>Точки — адреса спортзалов из OpenStreetMap. Загрузка и цены смоделированы, эти залы не наши партнёры.</b>{" "}
-          Так выглядел бы сервис, если подключить все залы города. Названия залов не показываем.
-          Бронировать можно только демо-залы на странице «Клиент».
+          <b>Это настоящие залы города: названия и адреса — из OpenStreetMap.</b>{" "}
+          Они пока не подключены к FlexPass, поэтому загрузку и цены мы не показываем — этих данных у нас нет.
+          Бронировать можно демо-залы во вкладке «Залы». Так будет выглядеть город, когда залы подключатся.
         </p>
 
         {data && (
           <>
-            <SortPills sort={sort} onChange={setSort} />
+            <SortPills sort={sort} onSort={setSort} kinds={kindsOf(data.gyms)} kind={kind} onKind={setKind}
+              query={query} onQuery={setQuery} />
             <div className="row" style={{ flexWrap: "wrap", margin: "8px 0 12px" }}>
               <button className="btn ghost small" id="locate" onClick={locate}>Рядом со мной</button>
               <span className="muted small" id="originNote">{originNote}</span>
             </div>
 
-            <GymMap list={list} days={data.days} me={me} mapRef={mapRef} markersRef={markersRef} />
+            <GymMap list={list} me={me} mapRef={mapRef} markersRef={markersRef} />
             <div className="legend">
-              <span><i className="sw-green"></i>{"свободно (< 40%)"}</span>
-              <span><i className="sw-yellow"></i>средне</span>
-              <span><i className="sw-red"></i>{"много людей (> 75%)"}</span>
-              <span id="mapWhen">{list.length > 0 ? `цвет — загрузка ${whenText(list[0], data.days)} по прогнозу AI` : ""}</span>
+              <span><i className="sw-accent"></i>зал с названием в OSM</span>
+              <span><i className="sw-muted"></i>без названия в OSM</span>
+              <span>наведите на точку — название, нажмите — адрес и ссылки</span>
             </div>
 
             <section className="section">
-              <h2 id="listTitle">{`${top.length} лучших из ${list.length} залов`}</h2>
+              <h2 id="listTitle">Залы</h2>
               <p className="section-note" id="listNote">
-                {`Залы карты смоделированы: загрузка — прогноз AI на синтетических данных, цены — по правилу демо-залов. Расстояние — ${origin.label}.`}
+                {`Сначала ${sort === "near" ? `ближайшие — ${origin.label}` : "по алфавиту"}. Источник: OpenStreetMap (ODbL), данные из OSM могут быть неполными.`}
               </p>
-              <MapList top={top} days={data.days} onShow={showOnMap} />
+              {list.length ? <MapList list={shown} onShow={showOnMap} />
+                : <p className="muted">Ничего не нашли. Измените поиск или вид зала.</p>}
+              {!all && list.length > TOP_N && (
+                <button className="btn ghost" style={{ marginTop: 12 }} onClick={() => setAll(true)}>Показать все</button>
+              )}
             </section>
           </>
         )}

@@ -1,5 +1,5 @@
 // Формула цены «как Яндекс Такси» (docs/SPEC.md §3).
-// Только чистые функции: без DOM и без localStorage — их легко проверить (pricing.test.html).
+// Только чистые функции: без DOM и без localStorage — их легко проверить (pricing.test.js, на сервере — backend/tests/test_pricing.py).
 import {
   PRICING, FRESH_MINUTES, HOURS, CANCEL_FREE_MINUTES, LATE_CANCEL_REFUND, NO_SHOW_REFUND,
 } from "./config.js";
@@ -32,11 +32,16 @@ export function cancelTerms(price, minutesLeft) {
   return { refund: Math.round(price * LATE_CANCEL_REFUND), late: true };
 }
 
+// Неявка (§2.1 п.5): клиенту возвращается NO_SHOW_REFUND цены (50%)
+export function noShowRefund(price) {
+  return Math.round(price * NO_SHOW_REFUND);
+}
+
 // Какая часть цены брони остаётся у сервиса и делится «как за визит»: зал получает gymShare, мы — комиссию.
 // refund — сколько вернули клиенту при отмене (хранится в брони).
 export function keptPrice(price, status, refund = 0) {
   if (status === "arrived") return price;
-  if (status === "no_show") return price - Math.round(price * NO_SHOW_REFUND);
+  if (status === "no_show") return price - noShowRefund(price);
   if (status === "late_cancel") return price - refund;
   return 0; // «ожидает» и бесплатная отмена — залу ничего
 }

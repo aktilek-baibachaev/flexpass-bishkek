@@ -16,12 +16,12 @@ export default function Bookings({ site, gym, statusOf, pinRequired }) {
     const code = normalizeCode(rawCode);
     if (pinRequired()) return;
     let b = store.bookings().find((x) => x.code === code);
-    if (!b && store.IS_PILOT) { // бронь могли сделать меньше 30 секунд назад — перечитываем Таблицу
+    if (!b && (store.IS_PILOT || store.IS_SERVER)) { // бронь могли сделать только что — перечитываем сервер
       await store.refresh();
       b = store.bookings().find((x) => x.code === code);
     }
     if (!b) return say(`Бронь ${code} не найдена.`, "warn");
-    if (b.gym_id !== gym.id) return say(`Бронь ${code} — в другой зал (${site.gyms.find((g) => g.id === b.gym_id).name}).`, "warn");
+    if (b.gym_id !== gym.id) return say(`Бронь ${code} — в другой зал (${site.gyms.find((g) => g.id === b.gym_id)?.name || b.gym_id}).`, "warn");
     if (b.status === "arrived") return say(`${code} уже отмечен.`, "warn");
     if (store.isCancelled(b)) return say(`${code} отменена клиентом${b.status === "late_cancel" ? " (поздняя отмена)" : ""}.`, "warn");
     if (statusOf(b) === "no_show") return say(`${code}: час брони уже прошёл — это неявка («не пришёл»).`, "warn");

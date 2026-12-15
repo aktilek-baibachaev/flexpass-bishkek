@@ -6,6 +6,7 @@ import ClientPage from "./pages/ClientPage.jsx";
 import MapPage from "./pages/MapPage.jsx";
 import GymAdminPage from "./pages/GymAdminPage.jsx";
 import AiPage from "./pages/AiPage.jsx";
+import InvestorPage from "./pages/InvestorPage.jsx";
 
 function AppRoutes() {
   const { pathname } = useLocation();
@@ -21,6 +22,7 @@ function AppRoutes() {
         <Route path="/gym" element={<GymAdminPage />} />
         <Route path="/gym/:id" element={<GymAdminPage />} />
         <Route path="/ai" element={<AiPage />} />
+        <Route path="/investor" element={<InvestorPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </ErrorBoundary>

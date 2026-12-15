@@ -1,7 +1,7 @@
 // Проверка пилотного режима без Google: запускает НАСТОЯЩИЙ pilot/apps_script.gs,
 // а Google Таблицу заменяет таблицами в памяти (данные пропадают при остановке).
-// Запуск (из папки app):  node pilot/local_server.mjs
-// Потом сайт:              python -m http.server 8000  →  http://localhost:8000/?pilot=local
+// Запуск (из корня репозитория):  node pilot/local_server.mjs
+// Потом сайт:              npm run dev  →  http://localhost:5173/flexpass-bishkek/?pilot=local
 import http from "node:http";
 import fs from "node:fs";
 import vm from "node:vm";
@@ -96,5 +96,5 @@ http.createServer((req, res) => {
   res.writeHead(405).end();
 }).listen(PORT, () => {
   console.log(`Имитация Apps Script: http://localhost:${PORT}  (PIN тестовых залов p1 и p2: ${pin1})`);
-  console.log("Сайт в пилотном режиме: http://localhost:8000/?pilot=local  (выключить: ?pilot=off)");
+  console.log("Сайт в пилотном режиме: http://localhost:5173/flexpass-bishkek/?pilot=local  (выключить: ?pilot=off)");
 });

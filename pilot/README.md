@@ -34,7 +34,7 @@
    PIN передайте администратору зала лично. PIN есть только в Таблице, в коде сайта его нет.
 6. Нажмите **Развернуть → Новое развертывание** → тип «Веб-приложение»:
    «Выполнять от имени: **я**», «У кого есть доступ: **все**» → «Развернуть». Скопируйте **URL веб-приложения** (заканчивается на `/exec`).
-7. Вставьте этот URL в `js/config.js`: `export const PILOT_API_URL = "https://script.google.com/macros/s/…/exec";`
+7. Вставьте этот URL в `src/lib/config.js`: `export const PILOT_API_URL = "https://script.google.com/macros/s/…/exec";`
    и опубликуйте сайт (GitHub Pages). Пустая строка в `PILOT_API_URL` возвращает обычный демо-режим.
 
 Изменили код в Apps Script? Нужна новая версия: **Развернуть → Управление развертываниями → ✏️ → Версия: новая → Развернуть**. URL при этом не меняется.
@@ -48,17 +48,17 @@
 
 ## Проверить без Google (на своём компьютере)
 
-Нужен Node.js. Из папки `app` запустите в двух окнах PowerShell:
+Нужен Node.js. В корне репозитория запустите в двух окнах PowerShell:
 
 ```powershell
 node pilot/local_server.mjs
 ```
 
 ```powershell
-python -m http.server 8000
+npm run dev
 ```
 
-Откройте http://localhost:8000/?pilot=local. Сервер-имитация запускает тот же `apps_script.gs`, а вместо Таблицы держит данные в памяти. PIN тестовых залов он печатает в окне при запуске. Выключить пилот в браузере: http://localhost:8000/?pilot=off.
+Откройте http://localhost:5173/flexpass-bishkek/?pilot=local. Сервер-имитация запускает тот же `apps_script.gs`, а вместо Таблицы держит данные в памяти. PIN тестовых залов он печатает в окне при запуске. Выключить пилот в браузере: http://localhost:5173/flexpass-bishkek/?pilot=off.
 
 ## Честно о безопасности
 

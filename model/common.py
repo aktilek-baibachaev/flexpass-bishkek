@@ -16,7 +16,7 @@ SEED = 42
 MODEL_DIR = Path(__file__).resolve().parent
 APP_DIR = MODEL_DIR.parent
 DATA_DIR = MODEL_DIR / "data"          # csv для модели
-SITE_DATA_DIR = APP_DIR / "data"       # json для сайта
+SITE_DATA_DIR = APP_DIR / "public" / "data"  # json для сайта (Vite отдаёт public/ как есть)
 FIG_DIR = MODEL_DIR / "figures"
 
 # Раздел REPORT.md, который пишет train_public.py (train.py его сохраняет при перезаписи)

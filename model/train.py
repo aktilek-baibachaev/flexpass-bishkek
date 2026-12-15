@@ -249,7 +249,7 @@ def main():
             "baseline_week": part["lag_168"].round(3).tolist(),
         }
 
-    SITE_DATA_DIR.mkdir(exist_ok=True)
+    SITE_DATA_DIR.mkdir(parents=True, exist_ok=True)
     save_json("forecast.json", forecast)
     save_json("metrics.json", metrics)
     save_json("test_week.json", test_week)

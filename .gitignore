@@ -16,3 +16,7 @@ partners/
 # Сырые выгрузки реальных залов (шаг 10) — только агрегаты и метрики
 model/data/real/
 model/data/public/
+
+# Сборка React (шаг 25)
+node_modules/
+dist/

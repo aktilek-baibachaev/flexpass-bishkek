@@ -163,3 +163,20 @@ python -m venv .venv
 - Открытый датасет: [OpenML 43752](https://www.openml.org/d/43752), ODbL.
 - Сайт (npm): React, React Router, Chart.js (react-chartjs-2), Leaflet (react-leaflet), qrcode, шрифт Manrope (@fontsource); сборка — Vite, тесты — Vitest. Модель: pandas, numpy, scikit-learn, LightGBM, matplotlib. Бэкенд: FastAPI, uvicorn, psycopg 3, PostgreSQL 17 (сборка EDB для Windows), Cloudflare Tunnel (cloudflared); тесты — pytest, Playwright.
 - Рынок на странице «Инвесторам»: Нацстатком КР (через 24.kg), 2ГИС (цены), НБКР (курс), Tribune (1Fit) — ссылки у каждой цифры.
+
+## 🎨 Design & UI System
+
+Визуальная концепция интерфейса FlexPass Бишкек построена на минималистичной тёмной теме с контрастным ярко-синим акцентом для быстрого считывания динамической цены и загрузки залов.
+
+* Цветовая палитра:
+  * Фон страницы: #07090E
+  * Карточки и поверхности: #0E131D / #161D2C
+  * Основной акцент (Electric Blue): #2979FF
+  * Индикаторы загрузки зала: #2EE59D (свободно), #F5B841 (средняя), #FF5263 (пик)
+* Типографика: Inter с табличным выравниванием цифр (`tabular-nums`) для цен и показателей загрузки.
+* Основные экраны и компоненты:
+  * Приветственный экран (Hero) с единым балансом и ключевыми метриками
+  * Каталог залов Бишкека с фильтрацией по районам и форматам
+  * Индикаторы заполненности в реальном времени и рекомендации AI по выгодным часам
+  * Дашборд партнёрского зала с тепловой картой загрузки
+* Макет в Figma: Открыть дизайн-проект FlexPass - https://www.figma.com/design/rcToXCwYX4uGpyXjPHtNC9/Untitled?node-id=0-1&t=wREg1m57ICA2kSjC-1 
